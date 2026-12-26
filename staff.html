@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal — Sri's China Town</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      padding: 16px;
+    }
+    .wrap { max-width: 500px; margin: 0 auto; }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .head h1 { font-size: 1.25rem; color: #fbbf24; }
+    .card {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; color: #f3f4f6; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-gold { background: #d97706; color: #fff; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.82rem; }
+    .qr-box {
+      background: #fff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    #stampQr { display: flex; justify-content: center; margin: 10px auto; }
+    .big-code { font-size: 2rem; font-weight: 800; letter-spacing: 5px; color: #b91c1c; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 12px; text-align: center; }
+    .stat b { font-size: 1.5rem; color: #fbbf24; display: block; }
+    .stat span { font-size: 0.78rem; color: #9ca3af; }
+    .claim-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111827;
+      border: 1px solid #374151;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .msg { padding: 10px; border-radius: 8px; font-size: 0.86rem; margin-bottom: 10px; display: none; }
+    .msg.ok { display: block; background: #064e3b; color: #a7f3d0; }
+    .msg.err { display: block; background: #7f1d1d; color: #fecaca; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>🥢 Sri's China Town — Cashier</h1>
+    <button id="logoutBtn" class="btn btn-sm hidden" style="background:#374151; color:#fff;" onclick="staffLogout()">Lock</button>
+  </div>
+
+  <!-- Staff Login -->
+  <div id="staffLoginCard" class="card">
+    <h2>Staff PIN Required</h2>
+    <div id="loginMsg" class="msg"></div>
+    <input id="staffPinInput" type="password" inputmode="numeric" placeholder="Enter Staff PIN" />
+    <button class="btn btn-gold" onclick="staffLogin()">Unlock Cashier Portal</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="staffDash" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="statStamps">0</b><span>Stamps Issued Today</span></div>
+      <div class="stat"><b id="statFree">0</b><span>Free Manchurias Today</span></div>
+    </div>
+
+    <!-- 1. Issue Visit Stamp -->
+    <div class="card">
+      <h2>1. Issue Visit Stamp (Min ₹200 Bill)</h2>
+      <div id="issueMsg" class="msg"></div>
+      <input id="billAmount" type="number" min="200" placeholder="Bill Amount in ₹ (e.g. 340)" />
+      <input id="billNo" type="text" placeholder="Bill / Table No. (optional, e.g. T4 or #108)" />
+      <button id="genTokenBtn" class="btn btn-red" onclick="createStampToken()">Generate Single-Use Stamp QR</button>
+
+      <div id="tokenResult" class="qr-box hidden">
+        <div style="font-size:0.85rem; font-weight:700;">Customer scans with phone camera:</div>
+        <div id="stampQr"></div>
+        <div class="big-code" id="tokenText">------</div>
+        <div id="tokenMeta" style="font-size:0.8rem; color:#4b5563; margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <!-- 2. Approve Free Veg Manchuria -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">2. Pending Free Veg Manchuria Claims</h2>
+        <button class="btn btn-sm" style="background:#374151; color:#fff;" onclick="loadDashboard()">Refresh</button>
+      </div>
+      <div id="claimMsg" class="msg"></div>
+      <div id="pendingList" style="margin-bottom:10px;"></div>
+
+      <div style="display:flex; gap:8px;">
+        <input id="manualClaimCode" type="text" placeholder="Or enter 6-digit Claim Code" style="margin-bottom:0;" />
+        <button class="btn btn-green btn-sm" onclick="approveClaim()">Approve</button>
+      </div>
+    </div>
+
+    <!-- 3. Help Customer Reset PIN -->
+    <div class="card">
+      <h2>3. Reset Forgotten Customer PIN</h2>
+      <div id="resetMsg" class="msg"></div>
+      <input id="resetPhone" type="tel" maxlength="10" placeholder="Customer 10-digit Mobile" />
+      <input id="resetNewPin" type="text" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" />
+      <button class="btn" style="background:#374151; color:#fff;" onclick="resetCustomerPin()">Reset PIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= CONFIGURATION (EDIT THESE 2 LINES) ================= */
+  const API_URL = "https://script.google.com/macros/s/AKfycby8hXvVkI9IsTa01v76rv7oG7uvE3otcc7ORw2Y73ftxPZXLi12XHzUDDmRYIhZz6CUCw/exec";
+  const CUSTOMER_SITE_URL = window.location.href.split("?")[0].replace("staff.html", "index.html");
+  /* ====================================================================== */
+
+  let staffPin = sessionStorage.getItem("sct_staff_pin") || "";
+  let refreshTimer = null;
+
+  const urlRedeem = new URLSearchParams(window.location.search).get("redeem");
+  if (urlRedeem) {
+    document.getElementById("manualClaimCode").value = urlRedeem;
+  }
+  if (staffPin) {
+    unlockDash();
+  }
+
+  async function apiCall(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function showBoxMsg(id, text, ok) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  async function staffLogin() {
+    const pin = document.getElementById("staffPinInput").value.trim();
+    const resp = await apiCall({ action: "staffLogin", staffPin: pin });
+    if (!resp.ok) {
+      showBoxMsg("loginMsg", resp.error, false);
+      return;
+    }
+    staffPin = pin;
+    sessionStorage.setItem("sct_staff_pin", pin);
+    unlockDash(resp);
+  }
+
+  function staffLogout() {
+    staffPin = "";
+    sessionStorage.removeItem("sct_staff_pin");
+    if (refreshTimer) clearInterval(refreshTimer);
+    document.getElementById("staffDash").classList.add("hidden");
+    document.getElementById("logoutBtn").classList.add("hidden");
+    document.getElementById("staffLoginCard").classList.remove("hidden");
+  }
+
+  function unlockDash(initialData) {
+    document.getElementById("staffLoginCard").classList.add("hidden");
+    document.getElementById("staffDash").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    if (initialData) renderDashboard(initialData);
+    else loadDashboard();
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(loadDashboard, 6000);
+  }
+
+  async function loadDashboard() {
+    if (!staffPin) return;
+    try {
+      const resp = await apiCall({ action: "staffGetDashboard", staffPin });
+      if (resp.ok) renderDashboard(resp);
+    } catch (_) {}
+  }
+
+  function renderDashboard(data) {
+    document.getElementById("statStamps").textContent = data.stampsToday || 0;
+    document.getElementById("statFree").textContent = data.redemptionsToday || 0;
+
+    const list = document.getElementById("pendingList");
+    if (!data.pendingClaims || !data.pendingClaims.length) {
+      list.innerHTML = '<div style="font-size:0.84rem; color:#9ca3af;">No pending Free Veg Manchuria claims right now.</div>';
+      return;
+    }
+    list.innerHTML = data.pendingClaims.map(c =>
+      '<div class="claim-row">' +
+        '<div><b>' + escapeHtml(c.customerName) + '</b> (' + escapeHtml(c.phone) + ')<br>' +
+        '<span style="font-size:0.8rem; color:#fbbf24;">Code: ' + escapeHtml(c.claimCode) + '</span></div>' +
+        '<button class="btn btn-green btn-sm" onclick="approveClaim(\'' + escapeHtml(c.claimCode) + '\')">Approve</button>' +
+      '</div>'
+    ).join("");
+  }
+
+  async function createStampToken() {
+    const amount = Number(document.getElementById("billAmount").value);
+    const billNo = document.getElementById("billNo").value.trim();
+    const btn = document.getElementById("genTokenBtn");
+    document.getElementById("issueMsg").className = "msg";
+
+    if (isNaN(amount) || amount < 200) {
+      showBoxMsg("issueMsg", "Minimum bill must be ₹200 to earn a stamp.", false);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Generating...";
+    try {
+      const resp = await apiCall({ action: "staffCreateStampToken", staffPin, amount, billNo });
+      if (!resp.ok) {
+        showBoxMsg("issueMsg", resp.error, false);
+        return;
+      }
+      document.getElementById("billAmount").value = "";
+      document.getElementById("billNo").value = "";
+      document.getElementById("tokenResult").classList.remove("hidden");
+      document.getElementById("tokenText").textContent = resp.token;
+      document.getElementById("tokenMeta").textContent =
+        "Bill: ₹" + resp.amount + " (" + resp.billNo + ") • Valid for 10 mins • Single-use";
+
+      const qrEl = document.getElementById("stampQr");
+      qrEl.innerHTML = "";
+      const claimUrl = CUSTOMER_SITE_URL + "?code=" + encodeURIComponent(resp.token);
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrEl, { text: claimUrl, width: 170, height: 170 });
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate Single-Use Stamp QR";
+    }
+  }
+
+  async function approveClaim(codeArg) {
+    const code = codeArg || document.getElementById("manualClaimCode").value.trim();
+    const resp = await apiCall({ action: "staffApproveRedemption", staffPin, claimCode: code });
+    showBoxMsg("claimMsg", resp.ok ? resp.message : resp.error, resp.ok);
+    if (resp.ok) {
+      document.getElementById("manualClaimCode").value = "";
+      loadDashboard();
+    }
+  }
+
+  async function resetCustomerPin() {
+    const phone = document.getElementById("resetPhone").value.trim();
+    const newPin = document.getElementById("resetNewPin").value.trim();
+    const resp = await apiCall({ action: "staffResetCustomerPin", staffPin, phone, newPin });
+    showBoxMsg("resetMsg", resp.ok ? resp.message : resp.error, resp.ok);
+    if (resp.ok) {
+      document.getElementById("resetPhone").value = "";
+      document.getElementById("resetNewPin").value = "";
+    }
+  }
+</script>
+</body>
+</html>

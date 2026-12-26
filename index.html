@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri's China Town — Loyalty, Reviews & Instagram</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpeg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e8dd;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    .header {
+      background: #000000;
+      color: #fff;
+      text-align: center;
+      padding: 16px 16px 26px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .header-logo {
+      width: 138px;
+      height: 138px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .header h1 { font-size: 1.6rem; letter-spacing: 0.3px; margin-bottom: 4px; }
+    .header p { font-size: 0.88rem; color: #fde68a; opacity: 0.95; }
+    .container { max-width: 460px; margin: -14px auto 0; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(127, 29, 29, 0.06);
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .stamp-slot {
+      aspect-ratio: 1;
+      border: 2px dashed #e5d5c5;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: #fffcf8;
+      position: relative;
+    }
+    .stamp-slot.filled {
+      border: 2px solid var(--red);
+      background: #fef2f2;
+      animation: pop 0.25s ease;
+    }
+    .stamp-slot.reward {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+    }
+    .stamp-slot span { font-size: 0.65rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .stamp-slot.filled span { color: var(--red-dark); }
+    @keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: 2px solid var(--red); border-color: transparent; }
+    .row { display: flex; gap: 8px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
+    .btn-insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; }
+    .btn-google { background: #1a73e8; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; border-radius: 8px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.active { background: #fee2e2; border-color: var(--red); color: var(--red-dark); font-weight: 600; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--gold-bg);
+      color: #92400e;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    .claim-box {
+      background: #fffbeb;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .claim-code { font-size: 2rem; font-weight: 800; letter-spacing: 5px; color: var(--red-dark); margin: 6px 0; }
+    #claimQr { display: flex; justify-content: center; margin: 10px auto; }
+    .hidden { display: none !important; }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #faf5f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <img
+      src="logo.jpeg"
+      alt="Sri's China Town — Fast Food Centre"
+      class="header-logo"
+      onerror="this.style.display='none'; document.getElementById('fallbackTitle').classList.remove('hidden');"
+    />
+    <h1 id="fallbackTitle" class="hidden">🥢 Sri's China Town</h1>
+    <p>Authentic Indo-Chinese • Loyalty Rewards & Instant Connect</p>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. LOYALTY CARD -->
+    <div class="card">
+      <div class="card-title">
+        <span>🥟 Veg Manchuria Loyalty Card</span>
+        <span class="badge">Min Bill ₹200</span>
+      </div>
+      <p class="sub">Collect 1 stamp per visit (bill ₹200+). Every 5th visit unlocks <b>1 FREE Veg Manchuria!</b></p>
+
+      <div id="loyaltyMsg" class="msg"></div>
+
+      <!-- Pending URL Code Banner -->
+      <div id="urlCodeBanner" class="msg success hidden"></div>
+
+      <!-- Login / Register Form -->
+      <div id="authSection">
+        <input id="phoneInput" type="tel" maxlength="13" placeholder="10-digit Mobile Number (e.g. 9876543210)" />
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit Secret PIN (create or enter)" />
+        <input id="nameInput" class="hidden" type="text" placeholder="Your Full Name (first time only)" />
+        <button id="loginBtn" class="btn btn-primary" onclick="handleAuth()">Open My Loyalty Card</button>
+      </div>
+
+      <!-- Logged-in Card View -->
+      <div id="cardSection" class="hidden">
+        <div class="stats-bar">
+          <span>👤 <b id="custName"></b></span>
+          <span>Visits: <b id="custVisits">0</b> • Free Claimed: <b id="custFree">0</b></span>
+          <a href="#" onclick="logout(event)" style="color:var(--red); font-weight:600;">Switch</a>
+        </div>
+
+        <div class="stamps-grid" id="stampsGrid"></div>
+
+        <!-- Redeem Reward Area (when stamps >= 5) -->
+        <div id="redeemReadyBox" class="hidden" style="margin-bottom:12px;">
+          <button id="requestClaimBtn" class="btn btn-gold" onclick="requestRedemption()">
+            🎁 Claim FREE Veg Manchuria Now!
+          </button>
+        </div>
+
+        <!-- Active Live Claim Code -->
+        <div id="activeClaimBox" class="claim-box hidden">
+          <div style="font-size:0.82rem; font-weight:700; color:#92400e;">SHOW THIS TO CASHIER TO REDEEM</div>
+          <div class="claim-code" id="claimCodeDisplay">------</div>
+          <div id="claimQr"></div>
+          <div id="claimTimer" style="font-size:0.8rem; color:#78350f;">Waiting for cashier approval...</div>
+        </div>
+
+        <!-- Claim Stamp Input -->
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:8px;">
+          <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:6px;">
+            Paid bill ₹200+? Enter Cashier's Stamp Code:
+          </label>
+          <div class="row">
+            <input id="stampCodeInput" type="text" maxlength="8" placeholder="e.g. A7K9P2" style="text-transform:uppercase; margin-bottom:0;" />
+            <button id="claimStampBtn" class="btn btn-primary" style="width:auto; white-space:nowrap;" onclick="claimStamp()">
+              + Add Stamp
+            </button>
+          </div>
+          <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">
+            Tip: Just point your normal phone camera at the cashier's QR code to auto-fill!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. INSTANT INSTAGRAM FOLLOW -->
+    <div class="card">
+      <div class="card-title">📸 Follow Us on Instagram</div>
+      <p class="sub">Catch daily wok specials, spicy reels & flash combo alerts from Sri's China Town.</p>
+      <a id="instaLink" href="https://www.instagram.com/Sris_China_Town/" target="_blank" rel="noopener" class="btn btn-insta">
+        Follow @Sris_China_Town Instantly
+      </a>
+    </div>
+
+    <!-- 3. INSTANT AI GOOGLE REVIEW COMPOSER -->
+    <div class="card">
+      <div class="card-title">⭐ Instant Google Review Helper</div>
+      <p class="sub">Tap what you enjoyed — we'll draft a natural review you can tweak and post in 1 click!</p>
+
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">1. What did you try?</div>
+      <div class="chips" id="dishChips">
+        <span class="chip active" onclick="toggleChip(this)">Veg Manchuria</span>
+        <span class="chip" onclick="toggleChip(this)">Hakka Noodles</span>
+        <span class="chip" onclick="toggleChip(this)">Schezwan Fried Rice</span>
+        <span class="chip" onclick="toggleChip(this)">Chilli Paneer</span>
+        <span class="chip" onclick="toggleChip(this)">Crispy Corn</span>
+        <span class="chip" onclick="toggleChip(this)">Manchow Soup</span>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">2. Highlights</div>
+      <div class="chips" id="vibeChips">
+        <span class="chip active" onclick="toggleChip(this)">Authentic Taste</span>
+        <span class="chip active" onclick="toggleChip(this)">Quick Service</span>
+        <span class="chip" onclick="toggleChip(this)">Great Portions</span>
+        <span class="chip" onclick="toggleChip(this)">Perfect Spice</span>
+        <span class="chip" onclick="toggleChip(this)">Clean & Cozy</span>
+        <span class="chip" onclick="toggleChip(this)">Value for Money</span>
+      </div>
+
+      <button id="genReviewBtn" class="btn btn-outline" style="margin-bottom:10px;" onclick="generateReview()">
+        ✨ Write Review for Me
+      </button>
+
+      <textarea id="reviewBox" rows="3" placeholder="Your review will appear here — feel free to edit anything!"></textarea>
+
+      <button class="btn btn-google" onclick="copyAndOpenGoogle()">
+        📋 Copy Review & Post on Google
+      </button>
+      <div id="reviewToast" class="msg success" style="margin-top:8px; margin-bottom:0;"></div>
+    </div>
+
+  </div>
+
+<script>
+  /* ================= CONFIGURATION (EDIT THESE 4 LINES) ================= */
+  const API_URL = "https://script.google.com/macros/s/AKfycby8hXvVkI9IsTa01v76rv7oG7uvE3otcc7ORw2Y73ftxPZXLi12XHzUDDmRYIhZz6CUCw/exec";
+  const INSTAGRAM_HANDLE = "Sris_China_Town"; // Without @
+  const GOOGLE_PLACE_ID = "ChIJ83QVGgCbyzsRKGTN9OEq_m0";
+  const STAFF_PAGE_URL = window.location.href.split("?")[0].replace("index.html", "") + "staff.html";
+  /* ====================================================================== */
+
+  const STORAGE_KEY = "sct_loyalty_session_v1";
+  let session = loadSession();
+  let claimPollInterval = null;
+  let timerInterval = null;
+
+  document.getElementById("instaLink").href = "https://www.instagram.com/" + INSTAGRAM_HANDLE + "/";
+  document.getElementById("instaLink").textContent = "Follow @" + INSTAGRAM_HANDLE + " Instantly";
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const qrStampCode = (urlParams.get("code") || "").trim().toUpperCase();
+  if (qrStampCode) {
+    document.getElementById("stampCodeInput").value = qrStampCode;
+    const banner = document.getElementById("urlCodeBanner");
+    banner.textContent = "QR Code detected (" + qrStampCode + ")! Open your card below to claim your stamp.";
+    banner.classList.remove("hidden");
+  }
+
+  if (session) {
+    refreshProfile();
+  }
+  generateReview(true);
+
+  async function apiCall(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById("loyaltyMsg");
+    el.textContent = text;
+    el.className = "msg " + type;
+  }
+
+  function clearMsg() {
+    document.getElementById("loyaltyMsg").className = "msg";
+  }
+
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
+  }
+
+  function saveSession(data) {
+    session = data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function logout(e) {
+    if (e) e.preventDefault();
+    localStorage.removeItem(STORAGE_KEY);
+    session = null;
+    stopClaimIntervals();
+    document.getElementById("cardSection").classList.add("hidden");
+    document.getElementById("authSection").classList.remove("hidden");
+    clearMsg();
+  }
+
+  async function handleAuth() {
+    clearMsg();
+    const btn = document.getElementById("loginBtn");
+    const phone = document.getElementById("phoneInput").value.trim();
+    const pin = document.getElementById("pinInput").value.trim();
+    const name = document.getElementById("nameInput").value.trim();
+
+    btn.disabled = true;
+    btn.textContent = "Opening Card...";
+    try {
+      const resp = await apiCall({ action: "registerOrLogin", phone, pin, name });
+      if (!resp.ok) {
+        if (resp.needName) {
+          document.getElementById("nameInput").classList.remove("hidden");
+        }
+        showMsg(resp.error, "error");
+        return;
+      }
+      saveSession({ phone: resp.customer.phone, sessionToken: resp.sessionToken });
+      renderCard(resp.customer, null);
+      if (qrStampCode) {
+        await claimStamp();
+      }
+    } catch (err) {
+      showMsg("Network error. Check your internet or Apps Script URL.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Open My Loyalty Card";
+    }
+  }
+
+  async function refreshProfile() {
+    try {
+      const resp = await apiCall({
+        action: "getProfile",
+        phone: session.phone,
+        sessionToken: session.sessionToken
+      });
+      if (!resp.ok) {
+        if (resp.authError) logout();
+        return;
+      }
+      renderCard(resp.customer, resp.activeClaim);
+    } catch (_) {}
+  }
+
+  function renderCard(customer, activeClaim) {
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("cardSection").classList.remove("hidden");
+    document.getElementById("custName").textContent = customer.name;
+    document.getElementById("custVisits").textContent = customer.lifetimeVisits;
+    document.getElementById("custFree").textContent = customer.freeClaimed;
+
+    const grid = document.getElementById("stampsGrid");
+    grid.innerHTML = "";
+    const displayCount = Math.min(customer.stamps, 5);
+    for (let i = 1; i <= 5; i++) {
+      const slot = document.createElement("div");
+      const filled = i <= displayCount;
+      slot.className = "stamp-slot" + (filled ? " filled" : "") + (i === 5 ? " reward" : "");
+      slot.innerHTML = i === 5
+        ? (filled ? "🥟<span>FREE!</span>" : "🎁<span>5th FREE</span>")
+        : (filled ? "🥢<span>Visit " + i + "</span>" : "○<span>Visit " + i + "</span>");
+      grid.appendChild(slot);
+    }
+
+    const redeemBox = document.getElementById("redeemReadyBox");
+    if (customer.stamps >= 5 && !activeClaim) {
+      redeemBox.classList.remove("hidden");
+    } else {
+      redeemBox.classList.add("hidden");
+    }
+
+    if (activeClaim) {
+      showActiveClaim(activeClaim);
+    } else {
+      document.getElementById("activeClaimBox").classList.add("hidden");
+      stopClaimIntervals();
+    }
+  }
+
+  async function claimStamp() {
+    clearMsg();
+    const input = document.getElementById("stampCodeInput");
+    const token = input.value.trim().toUpperCase();
+    const btn = document.getElementById("claimStampBtn");
+    if (!token) {
+      showMsg("Please enter the Cashier's Stamp Code.", "error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Checking...";
+    try {
+      const resp = await apiCall({
+        action: "claimStamp",
+        phone: session.phone,
+        sessionToken: session.sessionToken,
+        token
+      });
+      if (!resp.ok) {
+        showMsg(resp.error, "error");
+        return;
+      }
+      input.value = "";
+      document.getElementById("urlCodeBanner").classList.add("hidden");
+      window.history.replaceState({}, "", window.location.pathname);
+      showMsg("🎉 " + resp.message, "success");
+      renderCard(resp.customer, null);
+    } catch {
+      showMsg("Could not verify code. Try again.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "+ Add Stamp";
+    }
+  }
+
+  async function requestRedemption() {
+    clearMsg();
+    const btn = document.getElementById("requestClaimBtn");
+    btn.disabled = true;
+    try {
+      const resp = await apiCall({
+        action: "requestRedemption",
+        phone: session.phone,
+        sessionToken: session.sessionToken
+      });
+      if (!resp.ok) {
+        showMsg(resp.error, "error");
+        return;
+      }
+      document.getElementById("redeemReadyBox").classList.add("hidden");
+      showActiveClaim(resp.claim);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function showActiveClaim(claim) {
+    const box = document.getElementById("activeClaimBox");
+    box.classList.remove("hidden");
+    document.getElementById("claimCodeDisplay").textContent = claim.claimCode;
+
+    const qrEl = document.getElementById("claimQr");
+    qrEl.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrEl, {
+        text: STAFF_PAGE_URL + "?redeem=" + encodeURIComponent(claim.claimCode),
+        width: 130,
+        height: 130
+      });
+    }
+
+    stopClaimIntervals();
+    timerInterval = setInterval(() => {
+      const secs = Math.max(0, Math.floor((claim.expiresAtMs - Date.now()) / 1000));
+      const m = Math.floor(secs / 60);
+      const s = String(secs % 60).padStart(2, "0");
+      document.getElementById("claimTimer").textContent =
+        secs > 0 ? "Expires in " + m + ":" + s + " • Waiting for cashier..." : "Code expired. Refreshing...";
+      if (secs === 0) refreshProfile();
+    }, 1000);
+
+    claimPollInterval = setInterval(async () => {
+      try {
+        const st = await apiCall({
+          action: "checkRedemptionStatus",
+          phone: session.phone,
+          sessionToken: session.sessionToken,
+          claimCode: claim.claimCode
+        });
+        if (st.ok && st.status === "APPROVED") {
+          stopClaimIntervals();
+          showMsg("🥟 APPROVED! Enjoy your Free Veg Manchuria!", "success");
+          renderCard(st.customer, null);
+        } else if (st.ok && st.status === "EXPIRED") {
+          stopClaimIntervals();
+          renderCard(st.customer, null);
+        }
+      } catch (_) {}
+    }, 3000);
+  }
+
+  function stopClaimIntervals() {
+    if (claimPollInterval) clearInterval(claimPollInterval);
+    if (timerInterval) clearInterval(timerInterval);
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle("active");
+  }
+
+  function getSelectedChips(containerId) {
+    return Array.from(document.querySelectorAll("#" + containerId + " .chip.active")).map(c => c.textContent);
+  }
+
+  async function generateReview(silentLocalOnly) {
+    const dishes = getSelectedChips("dishChips");
+    const vibes = getSelectedChips("vibeChips");
+    const btn = document.getElementById("genReviewBtn");
+
+    if (!silentLocalOnly && API_URL.indexOf("http") === 0) {
+      btn.disabled = true;
+      btn.textContent = "✨ Writing...";
+      try {
+        const resp = await apiCall({ action: "generateAiReview", dishes, vibes });
+        if (resp.ok && !resp.fallback && resp.review) {
+          document.getElementById("reviewBox").value = resp.review;
+          btn.disabled = false;
+          btn.textContent = "✨ Write Another Version";
+          return;
+        }
+      } catch (_) {}
+      btn.disabled = false;
+      btn.textContent = "✨ Write Another Version";
+    }
+
+    const dText = dishes.length ? dishes.join(" and ") : "the food";
+    const vText = vibes.length ? vibes.slice(0, 3).join(", ").toLowerCase() : "great taste and quick service";
+    const openers = [
+      "Stopped by Sri's China Town today and loved the " + dText + "!",
+      "Had an awesome Indo-Chinese meal at Sri's China Town — especially the " + dText + ".",
+      "Really enjoyed dining at Sri's China Town. The " + dText + " hit the spot!",
+      "Hands down one of my favorite spots for " + dText + " at Sri's China Town."
+    ];
+    const middles = [
+      "Loved the " + vText + ".",
+      "Everything came out piping hot with " + vText + ".",
+      "The staff was super welcoming, plus " + vText + "."
+    ];
+    const closers = [
+      "Definitely coming back again soon!",
+      "Highly recommend checking this place out.",
+      "Will be visiting again with friends!"
+    ];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    document.getElementById("reviewBox").value = pick(openers) + " " + pick(middles) + " " + pick(closers);
+  }
+
+  async function copyAndOpenGoogle() {
+    const text = document.getElementById("reviewBox").value.trim();
+    const toast = document.getElementById("reviewToast");
+    if (text && navigator.clipboard) {
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+    }
+    toast.textContent = "Review copied! Just tap the box on Google and hit Paste.";
+    toast.className = "msg success";
+
+    const googleUrl = "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(GOOGLE_PLACE_ID);
+    window.open(googleUrl, "_blank", "noopener");
+  }
+</script>
+</body>
+</html>
