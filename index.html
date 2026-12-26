@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sri's China Town — Loyalty, Reviews & Instagram</title>
-  <link rel="icon" type="image/jpeg" href="logo.jpeg" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -28,21 +27,14 @@
       padding-bottom: 40px;
     }
     .header {
-      background: #000000;
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
       color: #fff;
       text-align: center;
-      padding: 16px 16px 26px;
+      padding: 24px 16px 28px;
       border-bottom: 4px solid var(--gold);
     }
-    .header-logo {
-      width: 138px;
-      height: 138px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto 6px;
-    }
-    .header h1 { font-size: 1.6rem; letter-spacing: 0.3px; margin-bottom: 4px; }
-    .header p { font-size: 0.88rem; color: #fde68a; opacity: 0.95; }
+    .header h1 { font-size: 1.65rem; letter-spacing: 0.3px; }
+    .header p { font-size: 0.9rem; opacity: 0.92; margin-top: 4px; }
     .container { max-width: 460px; margin: -14px auto 0; padding: 0 14px; }
     .card {
       background: var(--card);
@@ -124,8 +116,8 @@
     .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
     .btn-insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; }
     .btn-google { background: #1a73e8; color: #fff; }
+    .btn-dark { background: #1f2937; color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; border-radius: 8px; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
@@ -138,6 +130,46 @@
       user-select: none;
     }
     .chip.active { background: #fee2e2; border-color: var(--red); color: var(--red-dark); font-weight: 600; }
+
+    .star-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .star-btn {
+      flex: 1;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #d1d5db;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .star-btn:hover { transform: scale(1.04); }
+    .star-btn.active {
+      color: #f59e0b;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .rating-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .owner-note {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.83rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
 
     .badge {
       display: inline-block;
@@ -184,29 +216,21 @@
 <body>
 
   <div class="header">
-    <img
-      src="logo.jpeg"
-      alt="Sri's China Town — Fast Food Centre"
-      class="header-logo"
-      onerror="this.style.display='none'; document.getElementById('fallbackTitle').classList.remove('hidden');"
-    />
-    <h1 id="fallbackTitle" class="hidden">🥢 Sri's China Town</h1>
+    <h1>🥢 Sri's China Town</h1>
     <p>Authentic Indo-Chinese • Loyalty Rewards & Instant Connect</p>
   </div>
 
   <div class="container">
 
-    <!-- 1. LOYALTY CARD -->
+    <!-- 1. CUSTOMER LOYALTY CARD -->
     <div class="card">
       <div class="card-title">
-        <span>🥟 Veg Manchuria Loyalty Card</span>
+        <span>🥟 Customer Loyalty Card</span>
         <span class="badge">Min Bill ₹200</span>
       </div>
       <p class="sub">Collect 1 stamp per visit (bill ₹200+). Every 5th visit unlocks <b>1 FREE Veg Manchuria!</b></p>
 
       <div id="loyaltyMsg" class="msg"></div>
-
-      <!-- Pending URL Code Banner -->
       <div id="urlCodeBanner" class="msg success hidden"></div>
 
       <!-- Login / Register Form -->
@@ -227,14 +251,12 @@
 
         <div class="stamps-grid" id="stampsGrid"></div>
 
-        <!-- Redeem Reward Area (when stamps >= 5) -->
         <div id="redeemReadyBox" class="hidden" style="margin-bottom:12px;">
           <button id="requestClaimBtn" class="btn btn-gold" onclick="requestRedemption()">
             🎁 Claim FREE Veg Manchuria Now!
           </button>
         </div>
 
-        <!-- Active Live Claim Code -->
         <div id="activeClaimBox" class="claim-box hidden">
           <div style="font-size:0.82rem; font-weight:700; color:#92400e;">SHOW THIS TO CASHIER TO REDEEM</div>
           <div class="claim-code" id="claimCodeDisplay">------</div>
@@ -242,7 +264,6 @@
           <div id="claimTimer" style="font-size:0.8rem; color:#78350f;">Waiting for cashier approval...</div>
         </div>
 
-        <!-- Claim Stamp Input -->
         <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:8px;">
           <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:6px;">
             Paid bill ₹200+? Enter Cashier's Stamp Code:
@@ -269,40 +290,65 @@
       </a>
     </div>
 
-    <!-- 3. INSTANT AI GOOGLE REVIEW COMPOSER -->
+    <!-- 3. INSTANT GOOGLE REVIEW HELPER & RATING VALIDATION -->
     <div class="card">
       <div class="card-title">⭐ Instant Google Review Helper</div>
-      <p class="sub">Tap what you enjoyed — we'll draft a natural review you can tweak and post in 1 click!</p>
+      <p class="sub">Rate your visit and tell us what you ordered!</p>
 
-      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">1. What did you try?</div>
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">1. Rate your experience *</div>
+      <div class="star-row" id="starRow">
+        <button type="button" class="star-btn" onclick="setRating(1)" aria-label="1 star">★</button>
+        <button type="button" class="star-btn" onclick="setRating(2)" aria-label="2 stars">★</button>
+        <button type="button" class="star-btn" onclick="setRating(3)" aria-label="3 stars">★</button>
+        <button type="button" class="star-btn" onclick="setRating(4)" aria-label="4 stars">★</button>
+        <button type="button" class="star-btn" onclick="setRating(5)" aria-label="5 stars">★</button>
+      </div>
+      <div id="ratingLabel" class="rating-label">Tap 1 to 5 stars to continue</div>
+
+      <div id="reviewError" class="msg error"></div>
+      <div id="ownerFeedbackNote" class="owner-note hidden">
+        We're sorry your experience wasn't up to the mark! Please share what went wrong below — this message goes <b>directly to the owner's email</b> so we can fix it right away.
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">2. What did you try?</div>
       <div class="chips" id="dishChips">
         <span class="chip active" onclick="toggleChip(this)">Veg Manchuria</span>
         <span class="chip" onclick="toggleChip(this)">Hakka Noodles</span>
         <span class="chip" onclick="toggleChip(this)">Schezwan Fried Rice</span>
-        <span class="chip" onclick="toggleChip(this)">Chilli Paneer</span>
-        <span class="chip" onclick="toggleChip(this)">Crispy Corn</span>
-        <span class="chip" onclick="toggleChip(this)">Manchow Soup</span>
+        <span class="chip" onclick="toggleChip(this)">Chicken Rice</span>
+        <span class="chip" onclick="toggleChip(this)">Chicken Noodles</span>
+        <span class="chip" onclick="toggleChip(this)">Chicken Manchuria</span>
       </div>
 
-      <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">2. Highlights</div>
-      <div class="chips" id="vibeChips">
-        <span class="chip active" onclick="toggleChip(this)">Authentic Taste</span>
-        <span class="chip active" onclick="toggleChip(this)">Quick Service</span>
-        <span class="chip" onclick="toggleChip(this)">Great Portions</span>
-        <span class="chip" onclick="toggleChip(this)">Perfect Spice</span>
-        <span class="chip" onclick="toggleChip(this)">Clean & Cozy</span>
-        <span class="chip" onclick="toggleChip(this)">Value for Money</span>
+      <div id="vibeSection">
+        <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">3. Highlights</div>
+        <div class="chips" id="vibeChips">
+          <span class="chip active" onclick="toggleChip(this)">Authentic Taste</span>
+          <span class="chip active" onclick="toggleChip(this)">Quick Service</span>
+          <span class="chip" onclick="toggleChip(this)">Great Portions</span>
+          <span class="chip" onclick="toggleChip(this)">Perfect Spice</span>
+          <span class="chip" onclick="toggleChip(this)">Clean & Cozy</span>
+          <span class="chip" onclick="toggleChip(this)">Value for Money</span>
+        </div>
+
+        <button id="genReviewBtn" class="btn btn-outline" style="margin-bottom:10px;" onclick="generateReview()">
+          ✨ Write Review for Me
+        </button>
       </div>
 
-      <button id="genReviewBtn" class="btn btn-outline" style="margin-bottom:10px;" onclick="generateReview()">
-        ✨ Write Review for Me
+      <textarea id="reviewBox" rows="3" placeholder="Select a star rating above, then write or generate your feedback..." oninput="isAutoDraft = false"></textarea>
+
+      <!-- Shown only for 1 & 2 star ratings -->
+      <input id="feedbackContactInput" class="hidden" type="text" maxlength="80" placeholder="Your Name or Mobile No. (optional, for owner follow-up)" />
+      <button id="sendOwnerBtn" class="btn btn-dark hidden" onclick="sendFeedbackToOwner()">
+        📩 Send Feedback Directly to Owner
       </button>
 
-      <textarea id="reviewBox" rows="3" placeholder="Your review will appear here — feel free to edit anything!"></textarea>
-
-      <button class="btn btn-google" onclick="copyAndOpenGoogle()">
+      <!-- Shown for 3, 4 & 5 star ratings (or prompt if no star chosen yet) -->
+      <button id="googlePostBtn" class="btn btn-google" onclick="copyAndOpenGoogle()">
         📋 Copy Review & Post on Google
       </button>
+
       <div id="reviewToast" class="msg success" style="margin-top:8px; margin-bottom:0;"></div>
     </div>
 
@@ -320,6 +366,8 @@
   let session = loadSession();
   let claimPollInterval = null;
   let timerInterval = null;
+  let selectedRating = 0;
+  let isAutoDraft = false;
 
   document.getElementById("instaLink").href = "https://www.instagram.com/" + INSTAGRAM_HANDLE + "/";
   document.getElementById("instaLink").textContent = "Follow @" + INSTAGRAM_HANDLE + " Instantly";
@@ -336,7 +384,6 @@
   if (session) {
     refreshProfile();
   }
-  generateReview(true);
 
   async function apiCall(payload) {
     const res = await fetch(API_URL, {
@@ -564,6 +611,58 @@
     if (timerInterval) clearInterval(timerInterval);
   }
 
+  /* ---------- RATING VALIDATION & REVIEW HELPER ---------- */
+  function setRating(stars) {
+    selectedRating = stars;
+    const btns = document.querySelectorAll("#starRow .star-btn");
+    btns.forEach((b, idx) => b.classList.toggle("active", idx < stars));
+
+    const labels = {
+      1: "1 / 5 Stars — Poor (Goes to Owner)",
+      2: "2 / 5 Stars — Needs Improvement (Goes to Owner)",
+      3: "3 / 5 Stars — Good (Posts to Google)",
+      4: "4 / 5 Stars — Very Good (Posts to Google)",
+      5: "5 / 5 Stars — Loved It! (Posts to Google)"
+    };
+    document.getElementById("ratingLabel").textContent = labels[stars];
+    document.getElementById("reviewError").className = "msg error hidden";
+    document.getElementById("reviewError").style.display = "none";
+    document.getElementById("reviewToast").className = "msg success";
+    document.getElementById("reviewToast").style.display = "none";
+
+    const reviewBox = document.getElementById("reviewBox");
+
+    if (stars <= 2) {
+      document.getElementById("ownerFeedbackNote").classList.remove("hidden");
+      document.getElementById("vibeSection").classList.add("hidden");
+      document.getElementById("feedbackContactInput").classList.remove("hidden");
+      document.getElementById("sendOwnerBtn").classList.remove("hidden");
+      document.getElementById("googlePostBtn").classList.add("hidden");
+      reviewBox.placeholder = "Please describe what went wrong (food quality, spice, delay, etc.)...";
+      if (isAutoDraft) {
+        reviewBox.value = "";
+        isAutoDraft = false;
+      }
+    } else {
+      document.getElementById("ownerFeedbackNote").classList.add("hidden");
+      document.getElementById("vibeSection").classList.remove("hidden");
+      document.getElementById("feedbackContactInput").classList.add("hidden");
+      document.getElementById("sendOwnerBtn").classList.add("hidden");
+      document.getElementById("googlePostBtn").classList.remove("hidden");
+      reviewBox.placeholder = "Your review will appear here — feel free to edit anything!";
+      if (!reviewBox.value.trim() || isAutoDraft) {
+        generateReview(true);
+      }
+    }
+  }
+
+  function showReviewError(msg) {
+    const el = document.getElementById("reviewError");
+    el.textContent = msg;
+    el.className = "msg error";
+    el.style.display = "block";
+  }
+
   function toggleChip(el) {
     el.classList.toggle("active");
   }
@@ -573,6 +672,12 @@
   }
 
   async function generateReview(silentLocalOnly) {
+    if (selectedRating === 0) {
+      showReviewError("Please select a star rating (1 to 5 stars) first.");
+      return;
+    }
+    if (selectedRating <= 2) return;
+
     const dishes = getSelectedChips("dishChips");
     const vibes = getSelectedChips("vibeChips");
     const btn = document.getElementById("genReviewBtn");
@@ -581,9 +686,10 @@
       btn.disabled = true;
       btn.textContent = "✨ Writing...";
       try {
-        const resp = await apiCall({ action: "generateAiReview", dishes, vibes });
+        const resp = await apiCall({ action: "generateAiReview", dishes, vibes, rating: selectedRating });
         if (resp.ok && !resp.fallback && resp.review) {
           document.getElementById("reviewBox").value = resp.review;
+          isAutoDraft = true;
           btn.disabled = false;
           btn.textContent = "✨ Write Another Version";
           return;
@@ -594,35 +700,110 @@
     }
 
     const dText = dishes.length ? dishes.join(" and ") : "the food";
-    const vText = vibes.length ? vibes.slice(0, 3).join(", ").toLowerCase() : "great taste and quick service";
-    const openers = [
-      "Stopped by Sri's China Town today and loved the " + dText + "!",
-      "Had an awesome Indo-Chinese meal at Sri's China Town — especially the " + dText + ".",
-      "Really enjoyed dining at Sri's China Town. The " + dText + " hit the spot!",
-      "Hands down one of my favorite spots for " + dText + " at Sri's China Town."
-    ];
+    const vText = vibes.length ? vibes.slice(0, 3).join(", ").toLowerCase() : "good taste and service";
+
+    const openers = selectedRating === 3
+      ? [
+          "Visited Sri's China Town today and tried the " + dText + ".",
+          "Had a decent Indo-Chinese meal at Sri's China Town with " + dText + "."
+        ]
+      : [
+          "Stopped by Sri's China Town today and loved the " + dText + "!",
+          "Had an awesome Indo-Chinese meal at Sri's China Town — especially the " + dText + ".",
+          "Really enjoyed dining at Sri's China Town. The " + dText + " hit the spot!",
+          "Hands down one of my favorite spots for " + dText + " at Sri's China Town."
+        ];
     const middles = [
-      "Loved the " + vText + ".",
-      "Everything came out piping hot with " + vText + ".",
-      "The staff was super welcoming, plus " + vText + "."
+      "Appreciated the " + vText + ".",
+      "Everything came out hot with " + vText + ".",
+      "The staff was welcoming, plus " + vText + "."
     ];
-    const closers = [
-      "Definitely coming back again soon!",
-      "Highly recommend checking this place out.",
-      "Will be visiting again with friends!"
-    ];
+    const closers = selectedRating === 3
+      ? [
+          "Overall a solid spot for quick Chinese food.",
+          "Worth trying if you're nearby."
+        ]
+      : [
+          "Definitely coming back again soon!",
+          "Highly recommend checking this place out.",
+          "Will be visiting again with friends!"
+        ];
+
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     document.getElementById("reviewBox").value = pick(openers) + " " + pick(middles) + " " + pick(closers);
+    isAutoDraft = true;
+  }
+
+  async function sendFeedbackToOwner() {
+    document.getElementById("reviewError").style.display = "none";
+    document.getElementById("reviewToast").style.display = "none";
+
+    if (selectedRating !== 1 && selectedRating !== 2) {
+      showReviewError("Please select a star rating first.");
+      return;
+    }
+    const feedback = document.getElementById("reviewBox").value.trim();
+    if (feedback.length < 5) {
+      showReviewError("Please write a few words about what went wrong so we can improve.");
+      return;
+    }
+
+    const btn = document.getElementById("sendOwnerBtn");
+    const contact = document.getElementById("feedbackContactInput").value.trim();
+    const dishes = getSelectedChips("dishChips");
+
+    btn.disabled = true;
+    btn.textContent = "Sending to Owner...";
+    try {
+      const resp = await apiCall({
+        action: "submitPrivateFeedback",
+        rating: selectedRating,
+        dishes,
+        feedback,
+        contact
+      });
+      if (!resp.ok) {
+        showReviewError(resp.error);
+        return;
+      }
+      document.getElementById("reviewBox").value = "";
+      document.getElementById("feedbackContactInput").value = "";
+      const toast = document.getElementById("reviewToast");
+      toast.textContent = "✅ " + resp.message;
+      toast.className = "msg success";
+      toast.style.display = "block";
+    } catch {
+      showReviewError("Could not send feedback right now. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "📩 Send Feedback Directly to Owner";
+    }
   }
 
   async function copyAndOpenGoogle() {
+    document.getElementById("reviewError").style.display = "none";
+    if (selectedRating === 0) {
+      showReviewError("Please select a star rating (1 to 5 stars) first.");
+      return;
+    }
+    if (selectedRating <= 2) {
+      sendFeedbackToOwner();
+      return;
+    }
+
     const text = document.getElementById("reviewBox").value.trim();
+    if (!text) {
+      showReviewError("Please write or generate a review first.");
+      return;
+    }
+
     const toast = document.getElementById("reviewToast");
-    if (text && navigator.clipboard) {
+    if (navigator.clipboard) {
       try { await navigator.clipboard.writeText(text); } catch (_) {}
     }
     toast.textContent = "Review copied! Just tap the box on Google and hit Paste.";
     toast.className = "msg success";
+    toast.style.display = "block";
 
     const googleUrl = "https://search.google.com/local/writereview?placeid=" + encodeURIComponent(GOOGLE_PLACE_ID);
     window.open(googleUrl, "_blank", "noopener");
